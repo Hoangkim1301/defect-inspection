@@ -52,7 +52,7 @@ def _resize_pad(im: Image.Image, size: int, resample, fill) -> tuple[Image.Image
 
 def preprocess_image(
     im: Image.Image, image_size: int, crop_size: int, resize_mode: str = "center_crop",
-    pad_value: float = 0.0,
+    pad_value: float = 0.0, mean=None, std=None,
 ) -> tuple[np.ndarray, dict | None]:
     """PIL image -> normalised CHW float32 (+ transform_info for letterbox, else None)."""
     _check_mode(resize_mode)
@@ -60,11 +60,11 @@ def preprocess_image(
     if resize_mode == "letterbox":
         fill = (round(pad_value * 255),) * 3
         canvas, info = _resize_pad(im, crop_size, Image.BILINEAR, fill)
-        return _normalise(np.asarray(canvas)), info
+        return _normalise(np.asarray(canvas), mean, std), info
     w, h = im.size
     s = image_size / min(w, h)
     im = im.resize((max(1, round(w * s)), max(1, round(h * s))), Image.BILINEAR)
-    return _normalise(_center_crop(np.asarray(im), crop_size)), None
+    return _normalise(_center_crop(np.asarray(im), crop_size), mean, std), None
 
 
 def preprocess_mask(
@@ -93,6 +93,8 @@ def load_mask(path: Path | None, image_size: int, crop_size: int, resize_mode: s
     return preprocess_mask(None if path is None else Image.open(path), image_size, crop_size, resize_mode)
 
 
-def _normalise(rgb_uint8: np.ndarray) -> np.ndarray:
+def _normalise(rgb_uint8: np.ndarray, mean=None, std=None) -> np.ndarray:
     x = rgb_uint8.astype(np.float32) / 255.0
-    return ((x - IMAGENET_MEAN) / IMAGENET_STD).transpose(2, 0, 1).copy()
+    mean = IMAGENET_MEAN if mean is None else np.asarray(mean, dtype=np.float32)
+    std = IMAGENET_STD if std is None else np.asarray(std, dtype=np.float32)
+    return ((x - mean) / std).transpose(2, 0, 1).copy()

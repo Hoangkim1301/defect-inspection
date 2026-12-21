@@ -1,0 +1,6 @@
+services:
+  inspector:
+    build: {context: .., dockerfile: docker/Dockerfile}
+    ports: ["8000:8000"]
+    volumes: ["../outputs/onnx/seg_bottle:/models:ro"]   # directory with model.onnx + model_card.md
+    environment: {ORT_THREADS: "2"}

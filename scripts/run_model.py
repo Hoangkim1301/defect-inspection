@@ -91,9 +91,24 @@ def main(argv=None, default_model=None):
         _, xtr, _ = load_split(ds, root, cat, "train", size, crop, mode)
         items, xte, mte = load_split(ds, root, cat, "test", size, crop, mode)
         model = build_model(mname, mcfg, device=a.device, seed=seed)
+        cal = cfg.get("threshold") or {}
+        hold = None
+        if cal.get("holdout_fraction", 0) > 0:  # held-out normal TRAIN images, never used for fitting
+            perm = np.random.default_rng(seed).permutation(len(xtr))
+            n_h = max(1, round(cal["holdout_fraction"] * len(xtr)))
+            hold, xtr = xtr[perm[:n_h]], xtr[perm[n_h:]]
         model.fit(xtr)
         scores, maps = model.predict(xte)
         labels = np.array([i.label for i in items])
+        if hold is not None:
+            hs, _ = model.predict(hold)
+            thr = float(np.percentile(hs, cal.get("percentile", 99)))
+            fpr = float((scores[labels == 0] >= thr).mean()) if (labels == 0).any() else None
+            tpr = float((scores[labels == 1] >= thr).mean()) if (labels == 1).any() else None
+            (out / f"{cat}_threshold.json").write_text(json.dumps({
+                "value": thr, "method": f"{cal.get('percentile', 99)}th percentile of held-out normal train scores",
+                "calibrated_on": f"{len(hold)} held-out train/good images", "test_fpr_at_threshold": fpr,
+                "test_tpr_at_threshold": tpr}, indent=2))
         results[cat] = {
             "image_auroc": image_auroc(labels, scores),
             "pixel_auroc": pixel_auroc(mte, maps),
