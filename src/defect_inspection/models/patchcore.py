@@ -10,7 +10,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from scipy.ndimage import gaussian_filter
-from torchvision.models import Wide_ResNet50_Weights, wide_resnet50_2
+from torchvision.models import wide_resnet50_2
 
 
 class PatchCore:
@@ -18,7 +18,10 @@ class PatchCore:
                  sigma: float = 4.0, seed: int = 0):
         self.device = torch.device(device)
         self.coreset_ratio, self.out_dim, self.sigma, self.seed = coreset_ratio, out_dim, sigma, seed
-        net = wide_resnet50_2(weights=Wide_ResNet50_Weights.IMAGENET1K_V1)
+        try:  # torchvision >= 0.13 accepts the weight name as a string
+            net = wide_resnet50_2(weights="IMAGENET1K_V1")
+        except TypeError:  # older torchvision
+            net = wide_resnet50_2(pretrained=True)
         self.net = net.eval().to(self.device)
         self.bank: torch.Tensor | None = None
         self.map_hw: tuple[int, int] | None = None
