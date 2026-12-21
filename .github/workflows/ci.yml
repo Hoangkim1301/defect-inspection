@@ -11,3 +11,9 @@ jobs:
       - run: pip install -e ".[dev,onnx]"
       - run: ruff check .
       - run: pytest -q
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/Dockerfile -t defect-inspection:ci .
+      - run: docker run --rm defect-inspection:ci python -c "import defect_inspection.serve.app"

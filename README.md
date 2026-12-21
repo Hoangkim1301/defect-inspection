@@ -22,3 +22,21 @@ python scripts/export.py seg --ckpt outputs/seg/bottle/best.pt --out outputs/onn
 python scripts/bench.py outputs/onnx/seg_bottle/model.onnx outputs/onnx/seg_bottle/model_int8.onnx --threads 1 4
 ```
 Colab: `notebooks/segmentation_export_bench.ipynb`. No segmentation, INT8 or latency results exist yet.
+
+## Usage (stage 3: serving and C++)
+
+```bash
+pip install -e ".[serve]"                     # FastAPI + onnxruntime, no torch
+python scripts/export.py ...                  # writes model.onnx + model_card.md (+ bank.npy for PatchCore)
+MODEL_DIR=<export dir> uvicorn defect_inspection.serve.app:app_factory --factory
+docker compose -f docker/compose.yaml up --build
+# C++ example (needs an unpacked onnxruntime release)
+cmake -S cpp -B build -DORT_DIR=<onnxruntime dir> && cmake --build build
+python scripts/compare_cpp.py ...             # C++ vs Python parity
+```
+
+Endpoints: `GET /health`, `GET /model`, `POST /predict?heatmap=true`.
+
+Tested so far: unit/API tests on toy models, and C++ vs Python parity on a toy
+random segmenter. Not yet run: Docker build, trained models, real data, CPU
+latency on real exports.

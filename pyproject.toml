@@ -3,13 +3,14 @@ name = "defect-inspection"
 version = "0.1.0"
 description = "Config-driven defect inspection: anomaly detection and segmentation, ONNX/INT8 export, FastAPI serving"
 requires-python = ">=3.10"
-dependencies = ["numpy", "scipy", "scikit-learn", "pyyaml", "pillow", "matplotlib"]
+dependencies = ["numpy", "scipy", "pyyaml", "pillow"]
 
 [project.optional-dependencies]
 torch = ["torch", "torchvision"]
+eval = ["scikit-learn", "matplotlib"]
 onnx = ["onnx", "onnxruntime"]
 serve = ["fastapi", "uvicorn", "onnxruntime", "python-multipart"]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "ruff", "httpx", "scikit-learn", "matplotlib"]
 
 [build-system]
 requires = ["setuptools>=68"]

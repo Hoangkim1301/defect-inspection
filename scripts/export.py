@@ -12,6 +12,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from defect_inspection.data.transforms import IMAGENET_MEAN, IMAGENET_STD
+from defect_inspection.export.model_card import build_card, write_model_card
 from defect_inspection.export.onnx_export import (
     EfficientADExport,
     PatchCoreBackboneExport,
@@ -39,6 +41,13 @@ def main(argv=None):
     ap.add_argument("--opset", type=int, default=17)
     ap.add_argument("--resize-mode", default="center_crop")
     ap.add_argument("--random-backbone", action="store_true", help="tests only: do not download ImageNet weights")
+    ap.add_argument("--name", default=None, help="model name for the card (default: kind + size)")
+    ap.add_argument("--dataset-name", default="unspecified")
+    ap.add_argument("--license-note", default="unspecified (check the dataset licence)")
+    ap.add_argument("--image-size", type=int, default=None, help="short-side resize for center_crop models")
+    ap.add_argument("--threshold-json", default=None, help="<cat>_threshold.json from run_model with threshold.holdout_fraction")
+    ap.add_argument("--results-json", default=None, help="results.json from run_model")
+    ap.add_argument("--category", default=None, help="key in results.json")
     ap.add_argument("--int8", action="store_true")
     ap.add_argument("--calib-root")
     ap.add_argument("--calib-category", default="bottle")
@@ -79,6 +88,24 @@ def main(argv=None):
 
         quantize_static_int8(onnx_path, out / "model_int8.onnx", load_calibration(a))
         report["int8"] = {"file": "model_int8.onnx", "calib_images": a.calib_n, "calib_source": f"{a.calib_category}/train"}
+    thr = json.loads(Path(a.threshold_json).read_text()) if a.threshold_json else None
+    metrics = {}
+    if a.results_json and a.category:
+        metrics = {k: v for k, v in json.loads(Path(a.results_json).read_text())[a.category].items() if k != "seconds"}
+    algo = {"seg": "U-Net (ResNet18 encoder)", "efficientad": "EfficientAD-style student-teacher (re-implementation)",
+            "patchcore": "PatchCore (WideResNet50, coreset)"}[a.kind]
+    outputs = {"seg": {"probability_map": {"shape": [1, a.size, a.size]}},
+               "efficientad": {"anomaly_map": {"shape": [1, a.size, a.size]}, "score": {"shape": [1]}},
+               "patchcore": {"features": {"shape": [1, "h*w", 1024]}}}[a.kind]
+    card = build_card(
+        name=a.name or f"{a.kind}_{a.size}", kind=a.kind, algorithm=algo, dataset_name=a.dataset_name,
+        license_note=a.license_note, size=(a.size, a.size), resize_mode=a.resize_mode, image_size=a.image_size,
+        mean=IMAGENET_MEAN.tolist(), std=IMAGENET_STD.tolist(), opset=a.opset, outputs=outputs,
+        bank_file="bank.npy" if a.kind == "patchcore" else None, threshold=thr, metrics=metrics,
+        limitations=["Single training run; see the repository README for evaluation protocol and caveats."])
+    if a.int8:
+        card["defect_inspection"]["onnx"]["int8_file"] = "model_int8.onnx"
+    write_model_card(out / "model_card.md", card)
     (out / "export_report.json").write_text(json.dumps(report, indent=2, default=str))
     print(json.dumps(report, indent=2, default=str))
 
