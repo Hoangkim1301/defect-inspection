@@ -71,8 +71,8 @@ def main():
     res_file = out / "results.json"
     results = json.loads(res_file.read_text()) if res_file.exists() and not a.force else {}
     for cat in cats:
-        if cat in results:
-            print(cat, "already in results.json, skipping (use --force to recompute)", flush=True)
+        if cat in results and (out / f"{cat}_maps.npz").exists():
+            print(cat, "already done (results.json and maps), skipping; use --force to recompute", flush=True)
             continue
         t0 = time.time()
         _, xtr, _ = load_split(root, cat, "train", ds["image_size"], ds["crop_size"])
@@ -90,6 +90,15 @@ def main():
         print(cat, results[cat], flush=True)
         import torch
 
+        np.savez_compressed(  # raw maps so metrics (esp. PRO) can be recomputed without the model
+            out / f"{cat}_maps.npz",
+            maps=maps.astype(np.float32),
+            masks=mte.astype(np.uint8),
+            labels=labels,
+            scores=scores.astype(np.float32),
+            defect_types=np.array([i.defect_type for i in items]),
+            files=np.array([i.image.name for i in items]),
+        )
         torch.save(model.bank.cpu(), out / f"{cat}_patchcore_bank.pt")  # memory bank (coreset features)
         save_heatmaps(out / "heatmaps" / cat, xte, mte, maps, scores)
         res_file.write_text(json.dumps(results, indent=2))
