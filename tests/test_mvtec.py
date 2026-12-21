@@ -22,6 +22,6 @@ def test_list_and_load(tmp_path):
     assert [i.label for i in items] == [1, 0]  # 'broken' sorts before 'good'
     x = load_image(items[0].image, 32, 24)
     assert x.shape == (3, 24, 24) and x.dtype == np.float32
-    mk = load_mask(items[0].mask, 32, 24, None)
+    mk = load_mask(items[0].mask, 32, 24)
     assert mk.shape == (24, 24) and mk.sum() > 0
-    assert load_mask(None, 32, 24, None).sum() == 0
+    assert load_mask(None, 32, 24).sum() == 0

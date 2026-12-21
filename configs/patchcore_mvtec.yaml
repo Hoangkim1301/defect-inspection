@@ -1,5 +1,6 @@
 # Skeleton: values are starting points, not tuned results.
-dataset: {name: mvtec_ad, root: data/mvtec_ad, category: bottle, image_size: 256, crop_size: 224}
+dataset: {name: mvtec_ad, root: /content/mvtec_ad, category: bottle, image_size: 256, crop_size: 224, resize_mode: center_crop}
+seed: 0
 model: {name: patchcore, backbone: wide_resnet50_2, layers: [layer2, layer3], coreset_ratio: 0.1}
 eval: {metrics: [image_auroc, pixel_auroc, pro]}
 export: {onnx: true, opset: 17, int8: false}

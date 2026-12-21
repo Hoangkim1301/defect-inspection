@@ -1,0 +1,9 @@
+.git
+outputs
+data
+notebooks
+tests
+**/__pycache__
+*.onnx
+*.pt
+*.npz

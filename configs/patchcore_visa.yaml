@@ -1,0 +1,3 @@
+seed: 0
+dataset: {name: visa, root: /content/visa, category: candle, image_size: 256, crop_size: 224, resize_mode: center_crop}
+model: {name: patchcore, backbone: wide_resnet50_2, layers: [layer2, layer3], coreset_ratio: 0.1}

@@ -48,3 +48,42 @@ def pro_score(masks: np.ndarray, maps: np.ndarray, fpr_limit: float = 0.3, n_thr
         f = np.append(f, fpr_limit)
         p = np.append(p, pros[j - 1] + w * (pros[j] - pros[j - 1]))
     return float(_trapz(p, f) / fpr_limit)
+
+
+def pro_score_hist(masks: np.ndarray, maps: np.ndarray, fpr_limit: float = 0.3, n_bins: int = 5000) -> float:
+    """PRO via per-region score histograms (independent of `pro_score`, much faster).
+
+    For threshold t_k (bin edges, descending): PRO(t) = mean over regions of the fraction of region
+    pixels with score >= t; FPR(t) = fraction of normal pixels with score >= t. Area under PRO(FPR)
+    for FPR <= fpr_limit, divided by fpr_limit. Exact up to the bin resolution `n_bins`.
+    This is an independent re-implementation, not the official MVTec evaluation code.
+    """
+    masks = masks.astype(bool)
+    lo, hi = float(maps.min()), float(maps.max())
+    if hi <= lo:
+        return 0.0
+    edges = np.linspace(lo, hi, n_bins + 1)
+
+    def tail_fraction(values: np.ndarray) -> np.ndarray:
+        h, _ = np.histogram(values, bins=edges)
+        c = np.cumsum(h[::-1])[::-1]  # count of values >= edges[k]
+        return np.append(c, 0) / max(len(values), 1)
+
+    region_curves = []
+    for i, m in enumerate(masks):
+        lab, n = ndimage.label(m)
+        for k in range(1, n + 1):
+            region_curves.append(tail_fraction(maps[i][lab == k]))
+    if not region_curves:
+        raise ValueError("PRO needs at least one anomalous region")
+    pro = np.mean(region_curves, axis=0)
+    fpr = tail_fraction(maps[~masks])
+    f_all, p_all = fpr[::-1], pro[::-1]
+    keep = f_all <= fpr_limit
+    f, p = f_all[keep], p_all[keep]
+    if f[-1] < fpr_limit and keep.sum() < len(f_all):
+        j = keep.sum()
+        fo, po = f_all[j], p_all[j]
+        w = (fpr_limit - f[-1]) / max(fo - f[-1], 1e-12)
+        f, p = np.append(f, fpr_limit), np.append(p, p[-1] + w * (po - p[-1]))
+    return float(_trapz(p, f) / fpr_limit)

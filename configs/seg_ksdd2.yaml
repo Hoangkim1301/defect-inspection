@@ -1,0 +1,5 @@
+# KolektorSDD2 (verify layout and licence first). Resolution is a starting point.
+seed: 0
+dataset: {name: ksdd2, image_size: 384, resize_mode: letterbox}
+model: {name: unet_resnet18, pretrained: true}
+train: {epochs: 60, batch_size: 8, lr: 3.0e-4, weight_decay: 1.0e-4, amp: true, patience: 10, pos_weight: 1.0}

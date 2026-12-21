@@ -13,15 +13,21 @@ from scipy.ndimage import gaussian_filter
 from torchvision.models import wide_resnet50_2
 
 
+def _wrn50(pretrained: bool):
+    if not pretrained:  # random weights: only for tests/smoke runs
+        return wide_resnet50_2(weights=None)
+    try:  # torchvision >= 0.13 accepts the weight name as a string
+        return wide_resnet50_2(weights="IMAGENET1K_V1")
+    except TypeError:  # older torchvision
+        return wide_resnet50_2(pretrained=True)
+
+
 class PatchCore:
     def __init__(self, device: str = "cpu", coreset_ratio: float = 0.1, out_dim: int = 1024,
-                 sigma: float = 4.0, seed: int = 0):
+                 sigma: float = 4.0, seed: int = 0, pretrained: bool = True):
         self.device = torch.device(device)
         self.coreset_ratio, self.out_dim, self.sigma, self.seed = coreset_ratio, out_dim, sigma, seed
-        try:  # torchvision >= 0.13 accepts the weight name as a string
-            net = wide_resnet50_2(weights="IMAGENET1K_V1")
-        except TypeError:  # older torchvision
-            net = wide_resnet50_2(pretrained=True)
+        net = _wrn50(pretrained)
         self.net = net.eval().to(self.device)
         self.bank: torch.Tensor | None = None
         self.map_hw: tuple[int, int] | None = None
