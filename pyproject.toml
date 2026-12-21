@@ -3,7 +3,7 @@ name = "defect-inspection"
 version = "0.1.0"
 description = "Config-driven defect inspection: anomaly detection and segmentation, ONNX/INT8 export, FastAPI serving"
 requires-python = ">=3.10"
-dependencies = ["numpy", "scikit-learn", "pyyaml", "pillow"]
+dependencies = ["numpy", "scipy", "scikit-learn", "pyyaml", "pillow"]
 
 [project.optional-dependencies]
 torch = ["torch", "torchvision"]
