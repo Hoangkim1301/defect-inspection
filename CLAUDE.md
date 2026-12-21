@@ -18,7 +18,7 @@ Datasets: MVTec AD (core), VisA (cross-check), KolektorSDD2 / `folder` (supervis
 pip install -e ".[dev,onnx]"      # extras: eval (sklearn, matplotlib), onnx, serve, dev
 # CPU torch first if no GPU: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ruff check . && pytest -q         # same as CI (Makefile: make lint / make test)
-python scripts/run_model.py --config configs/patchcore_mvtec.yaml   # see README for args; resumes, --force to redo
+python scripts/run_model.py configs/patchcore_mvtec.yaml --root <data> --categories all --out <dir>   # resumes; --force to redo
 ```
 C++ parity test runs only if `ORT_INFER_BIN` points to the built `cpp/` binary.
 
