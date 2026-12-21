@@ -1,6 +1,6 @@
 """Run PatchCore on MVTec AD categories and write results json + markdown table.
 
-    python scripts/run_patchcore.py configs/patchcore_mvtec.yaml --categories bottle --out reports/week1
+    python scripts/run_patchcore.py configs/patchcore_mvtec.yaml --categories bottle --out reports/patchcore_mvtec
 """
 import argparse
 import json
@@ -53,7 +53,7 @@ def main():
     ap.add_argument("config")
     ap.add_argument("--categories", nargs="*", default=None, help="default: category in config; 'all' = 15")
     ap.add_argument("--root", default=None)
-    ap.add_argument("--out", default="reports/week1")
+    ap.add_argument("--out", default="reports/patchcore_mvtec")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--force", action="store_true", help="recompute categories already in results.json")
     a = ap.parse_args()

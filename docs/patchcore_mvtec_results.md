@@ -1,8 +1,8 @@
-# Week 1: PatchCore on MVTec AD, results
+# PatchCore on MVTec AD: baseline results
 
 Measured by Tommy on Google Colab (NVIDIA T4, torch 2.14.1+cu130), one run, seed 0,
-`configs/patchcore_mvtec.yaml`, all 15 categories, via `notebooks/week1_patchcore.ipynb`.
-Raw numbers: [`week1_results.json`](week1_results.json).
+`configs/patchcore_mvtec.yaml`, all 15 categories, via `notebooks/patchcore_mvtec.ipynb`.
+Raw numbers: [`patchcore_mvtec_results.json`](patchcore_mvtec_results.json).
 
 ## Setup
 - Backbone WideResNet50 (ImageNet weights), layer2 + layer3, 3x3 local average pooling, channel pooling to 1024-d.
