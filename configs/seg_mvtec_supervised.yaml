@@ -1,0 +1,5 @@
+# Supervised segmentation on the labelled defect images of MVTec AD (NOT comparable with the unsupervised protocol).
+seed: 0
+dataset: {name: mvtec_supervised, category: bottle, image_size: 256, resize_mode: letterbox}
+model: {name: unet_resnet18, pretrained: true}
+train: {epochs: 60, batch_size: 8, lr: 3.0e-4, weight_decay: 1.0e-4, amp: true, patience: 10, pos_weight: 1.0}
