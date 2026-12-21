@@ -1,4 +1,4 @@
-# Next steps: PRO check, error analysis, EfficientAD, VisA
+# Stage 1: PRO check, error analysis, EfficientAD, VisA
 
 Self-contained brief for a coding agent working locally in this repo. Written by Claude for Tommy; nothing below has been run unless it says so. Where I am unsure, it is marked **(verify)**.
 
@@ -69,7 +69,28 @@ Update `README.md` with the comparison table, links to the docs above, and a "li
 - One output directory per model and dataset, e.g. `outputs/<dataset>/<model>/`, each with `<cat>_maps.npz` and `results.json`.
 - Always state: hardware, torch/torchvision versions, seed, config file, commit hash.
 
-## 5. Known uncertainties
+## 5. Interfaces to add (suggested signatures)
+```python
+# src/defect_inspection/models/base.py
+class AnomalyModel(Protocol):
+    def fit(self, images: np.ndarray) -> None: ...             # (N,3,H,W) float32, normal only
+    def predict(self, images: np.ndarray) -> tuple[np.ndarray, np.ndarray]: ...  # scores (N,), maps (N,H,W)
+# src/defect_inspection/models/registry.py
+def build_model(name: str, cfg: dict, device: str) -> AnomalyModel: ...    # "patchcore" | "efficientad"
+# scripts/run_model.py
+#   python scripts/run_model.py CONFIG --dataset mvtec|visa --categories all --root PATH --out outputs/<ds>/<model> [--force]
+# src/defect_inspection/data/visa.py  (mirror mvtec.py)
+def list_items(root, category, split) -> list[Item]
+# src/defect_inspection/eval/pro_reference.py  (Task A: wrapper around the reference implementation, test-only dependency)
+def pro_reference(masks, maps, fpr_limit=0.3) -> float
+```
+Config keys: `dataset {name, root, category, image_size, crop_size}`, `model {name, ...}`, `eval {metrics}`; add `seed`.
+Tests to add: `tests/test_visa.py` (fake files), `tests/test_pro_regression.py` (toy case with a known PRO), `tests/test_model_registry.py` (unknown name raises, fake model satisfies the protocol).
+
+## 6. Letterbox note (affects simxai later)
+The current pipeline resizes the short side and centre-crops (default 256 -> 224), which drops image borders. simxai's image preprocessing contract only supports **letterbox** (see `04_simxai_adapter_design.md`). Add an optional `preprocess.resize_mode: letterbox` to the loaders and measure the effect on MVTec/VisA on a validation split before choosing the export default. Do not assume it costs nothing.
+
+## 7. Known uncertainties
 - PatchCore here is simplified (no image-score reweighting, brute-force 1-NN, own coreset), so it is not guaranteed to match the paper; no comparison to published numbers has been done.
 - Map size is the crop size (224); small defects may be below the effective resolution (hypothesis, not verified).
 - `.npz` size on Drive was estimated, not measured.
