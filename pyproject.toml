@@ -1,0 +1,21 @@
+[project]
+name = "defect-inspection"
+version = "0.1.0"
+description = "Config-driven defect inspection: anomaly detection and segmentation, ONNX/INT8 export, FastAPI serving"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scikit-learn", "pyyaml", "pillow"]
+
+[project.optional-dependencies]
+torch = ["torch", "torchvision"]
+serve = ["fastapi", "uvicorn", "onnxruntime", "python-multipart"]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
