@@ -1,7 +1,7 @@
 # PatchCore on MVTec AD: baseline results
 
 Measured by Tommy on Google Colab (NVIDIA T4, torch 2.14.1+cu130), one run, seed 0,
-`configs/patchcore_mvtec.yaml`, all 15 categories, via `notebooks/patchcore_mvtec.ipynb`.
+`configs/patchcore_mvtec.yaml`, all 15 categories, via the earlier Colab notebook `patchcore_mvtec.ipynb` (replaced by `notebooks/anomaly_runner.ipynb`; same PatchCore code path, but the baseline numbers were not re-run with the new runner).
 Raw numbers: [`patchcore_mvtec_results.json`](patchcore_mvtec_results.json).
 
 ## Setup

@@ -1,0 +1,11 @@
+# EfficientAD-style model (re-implementation, see models/efficientad.py for deviations).
+# Values are starting points, not tuned on test. 'steps' is a compute budget, not the paper's setting.
+seed: 0
+dataset: {name: mvtec_ad, root: /content/mvtec_ad, category: bottle, image_size: 256, crop_size: 256, resize_mode: center_crop}
+model:
+  name: efficientad
+  pdn_size: small
+  steps: 10000
+  distill_steps: 2000
+  teacher_weights: null     # path to a state_dict if you have one (check its licence)
+  penalty_dir: null         # folder of generic images for the penalty term (optional)

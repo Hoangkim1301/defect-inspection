@@ -13,7 +13,7 @@ Goal: a portfolio-grade, config-driven defect inspection project (dataset -> mod
 - `src/defect_inspection/eval/report.py`: `results_table`.
 - `scripts/run_patchcore.py`: runs categories, writes per category `<cat>_maps.npz` (maps float32, masks, labels, scores, defect_types, files), `<cat>_patchcore_bank.pt`, `heatmaps/<cat>/top*.png`, plus `results.json/md`; resumes by skipping done categories.
 - `scripts/eval_from_maps.py <dir>`: recomputes the table from the `.npz` files, no torch.
-- `notebooks/patchcore_mvtec.ipynb`: Colab runner; `DATA_ROOT=/content/mvtec_ad`, outputs on Drive.
+- `notebooks/anomaly_runner.ipynb` (was `patchcore_mvtec.ipynb`): Colab runner; `DATA_ROOT=/content/mvtec_ad`, outputs on Drive.
 - `configs/patchcore_mvtec.yaml`, `docs/patchcore_mvtec_results.md|json` (baseline table), `tests/` (pytest, ruff in CI).
 
 ### Baseline to compare against (measured by Tommy on Colab T4, one run, seed 0)
