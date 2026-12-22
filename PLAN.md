@@ -84,3 +84,6 @@ Các giá trị `null` do pipeline điền khi chạy thật. Adapter simxai ch�
 ## Kiến thức mới đáng học trong dự án
 - PRO (per-region overlap): metric chuẩn của MVTec, tốt hơn pixel AUROC khi lỗi nhỏ.
 - Hiệu chỉnh ngưỡng (threshold calibration): AUROC cao nhưng ngưỡng sai vẫn vô dụng khi triển khai.
+
+## Stage mở rộng tùy chọn (thêm 2026-12-22)
+Sau các stage 1-3: detect/segment vật (YOLO hoặc seg) → ByteTrack → PatchCore trên crop → gộp điểm bất thường theo từng vật qua nhiều khung hình → video demo có ngưỡng, điểm đỉnh, lịch sử ca lỗi. Chi tiết và tiêu chí đo: `docs/plan/05_object_level_video_optional.md`. Mới chỉ là plan, chưa có code, chưa chạy gì.
